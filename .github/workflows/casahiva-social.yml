@@ -1,5 +1,11 @@
 name: CASAHIVA Social Render
 on:
+  push:
+    branches:
+      - casahiva-social-v1
+    paths:
+      - 'casahiva-studio/**'
+      - '.github/workflows/casahiva-social.yml'
   workflow_dispatch:
 permissions:
   contents: read
