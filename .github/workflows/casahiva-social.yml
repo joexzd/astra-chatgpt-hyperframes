@@ -1,0 +1,31 @@
+name: CASAHIVA Social Render
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci --ignore-scripts
+      - name: Lint CASAHIVA composition
+        run: npx hyperframes lint ./casahiva-studio
+      - name: Render vertical video
+        run: npx hyperframes render ./casahiva-studio --fps 30 --format png-sequence --quality high --workers 1 --low-memory-mode --frames-cache-dir off --no-browser-gpu --no-best-effort --output output/casahiva-frames
+      - name: Encode MP4
+        run: |
+          ffmpeg -v error -y -framerate 30 -i output/casahiva-frames/frame_%06d.png -c:v libx264 -pix_fmt yuv420p -crf 18 -preset medium -movflags +faststart output/casahiva-social.mp4
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of default=noprint_wrappers=1 output/casahiva-social.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: casahiva-social-video
+          path: output/casahiva-social.mp4
+          if-no-files-found: error
