@@ -2,7 +2,7 @@ name: CASAHIVA New Year 2027
 on:
   push:
     branches:
-      - casahiva-newyear-stay-tuned
+      - main
     paths:
       - 'casahiva-newyear/**'
       - '.github/workflows/casahiva-newyear.yml'
