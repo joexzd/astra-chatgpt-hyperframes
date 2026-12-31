@@ -10,7 +10,7 @@ run(process.execPath,['node_modules/hyperframes/bin/hyperframes.mjs','lint','cas
 const out=path.join(root,'output');fs.mkdirSync(out,{recursive:true});
 const frames=path.join(out,'frames');fs.rmSync(frames,{recursive:true,force:true});fs.mkdirSync(frames,{recursive:true});
 run(process.execPath,['node_modules/hyperframes/bin/hyperframes.mjs','render','casahiva-newyear','--fps','30','--format','png-sequence','--quality','high','--workers','1','--low-memory-mode','--frames-cache-dir','off','--no-browser-gpu','--no-best-effort','--output',frames]);
-const files=fs.readdirSync(frames).filter(x=>/^frame_\\d{6}\\.png$/.test(x)).sort();
+const files=fs.readdirSync(frames).filter(x=>/^frame_\d{6}\.png$/.test(x)).sort();
 if(files.length!==450)throw new Error('Expected 450 rendered frames; got '+files.length);
 const mp4=path.join(out,'CASAHIVA_Happy_New_Year_2027_Stay_Tuned.mp4');
 run('ffmpeg',['-v','error','-y','-framerate','30','-start_number','1','-i',path.join(frames,'frame_%06d.png'),'-vf','format=yuv420p','-c:v','libx264','-profile:v','baseline','-level:v','4.0','-crf','18','-preset','medium','-movflags','+faststart',mp4]);
