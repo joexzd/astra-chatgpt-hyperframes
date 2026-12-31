@@ -1,0 +1,1 @@
+Production trigger for the CASAHIVA New Year 2027 HyperFrames render workflow.
