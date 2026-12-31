@@ -1,0 +1,33 @@
+name: CASAHIVA New Year 2027
+on:
+  push:
+    branches:
+      - casahiva-newyear-stay-tuned
+    paths:
+      - 'casahiva-newyear/**'
+      - '.github/workflows/casahiva-newyear.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '25.5.0'
+          cache: npm
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm ci --ignore-scripts
+      - name: Render CASAHIVA video with Hyperframes
+        env:
+          HYPERFRAMES_BROWSER_PATH: /usr/bin/google-chrome
+        run: node casahiva-newyear/render.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: casahiva-newyear-stay-tuned
+          path: output/CASAHIVA_Happy_New_Year_2027_Stay_Tuned.mp4
+          if-no-files-found: error
+          retention-days: 14
